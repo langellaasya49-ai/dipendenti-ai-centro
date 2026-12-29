@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dipendenti AI - Centro di controllo social</title>
+<style>
+:root{--fg:#1f2330;--muted:#6b7280;--border:#e5e7eb;--accent:#e0457b;--ok:#15803d;--warn:#b45309;--info:#1d4ed8;--bg:#f6f7fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+header{background:#1f2330;color:#fff;padding:14px 20px}
+header h1{font-size:18px;margin:0}
+header p{margin:4px 0 0;color:#cbd5e1;font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+nav button{border:1px solid var(--border);background:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:20px;max-width:1100px;margin:0 auto}
+section{display:none}
+section.on{display:block}
+h2{margin:6px 0 12px;font-size:20px}
+h3{margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;overflow-x:auto}
+.kpi .v{font-size:24px;font-weight:700}
+.kpi .l{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
+input,select,textarea{width:100%;padding:7px;border:1px solid var(--border);border-radius:7px;font:inherit;background:#fff}
+textarea{min-height:60px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+button.p{background:var(--accent);color:#fff;border:0;padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit}
+button.s{background:#fff;border:1px solid var(--border);padding:5px 9px;border-radius:8px;cursor:pointer;font:inherit}
+.alert{padding:10px 12px;border-radius:8px;margin-bottom:8px;border-left:4px solid;background:#fff}
+.alert.ok{border-color:var(--ok)}
+.alert.warn{border-color:var(--warn)}
+.alert.info{border-color:var(--info)}
+.alert.idea{border-color:var(--accent)}
+.muted{color:var(--muted);font-size:13px}
+.legend span{margin-right:14px;font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:12px;background:#f3f4f6;margin-right:4px}
+.done{color:var(--ok);font-weight:600}
+.todo{color:var(--muted)}
+.guide li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dipendenti AI - Centro di controllo social</h1>
+  <p>Piano 6 mesi, metriche, analisi e idee. I dati restano in questo browser: esporta un backup ogni settimana.</p>
+</header>
+<nav>
+  <button data-s="dash" class="on">Dashboard</button>
+  <button data-s="metrics">Metriche</button>
+  <button data-s="posts">Contenuti</button>
+  <button data-s="plan">Piano giorno per giorno</button>
+  <button data-s="stories">Storie</button>
+  <button data-s="goals">Obiettivi 15 giorni</button>
+  <button data-s="ideas">Idee</button>
+  <button data-s="settings">Impostazioni</button>
+</nav>
+<main>
+
+<section id="dash" class="on">
+  <h2>Dashboard</h2>
+  <div id="kpis"></div>
+  <div class="card"><h3>Cosa sta andando e cosa no</h3><div id="alerts"></div></div>
+  <div class="card"><h3>Previsione a 6 mesi (assunzioni, non promesse)</h3><div id="chart"></div></div>
+  <div class="card"><h3>Scenari</h3><table><thead><tr><th>Scenario</th><th>Crescita al mese</th><th>Follower a 6 mesi</th></tr></thead><tbody id="scen"></tbody></table></div>
+</section>
+
+<section id="metrics">
+  <h2>Metriche dei profili</h2>
+  <div class="card">
+    <h3>Nuova rilevazione</h3>
+    <div class="form">
+      <label>Data<input type="date" id="s_date"></label>
+      <label>Instagram<input type="number" min="0" id="s_ig" value="0"></label>
+      <label>TikTok<input type="number" min="0" id="s_tt" value="0"></label>
+      <label>Facebook<input type="number" min="0" id="s_fb" value="0"></label>
+      <label>LinkedIn<input type="number" min="0" id="s_li" value="0"></label>
+      <label>Nota<input type="text" id="s_note"></label>
+    </div>
+    <p><button class="p" onclick="addSnap()">Salva rilevazione</button></p>
+  </div>
+  <div class="card"><h3>Storico</h3><table><thead><tr><th>Data</th><th>IG</th><th>TikTok</th><th>FB</th><th>LinkedIn</th><th>Totale</th><th>Nota</th><th></th></tr></thead><tbody id="snaps"></tbody></table></div>
+</section>
+
+<section id="posts">
+  <h2>Contenuti pubblicati</h2>
+  <div class="card">
+    <h3 id="p_title">Nuovo contenuto</h3>
+    <div class="form">
+      <label>Data<input type="date" id="p_date"></label>
+      <label>Piattaforma<select id="p_platform"><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>LinkedIn</option></select></label>
+      <label>Tipo<select id="p_type"><option value="reel">Reel</option><option value="carosello">Carosello</option><option value="storia">Storia</option></select></label>
+      <label>Tema<input type="text" id="p_theme" placeholder="es. prenotazioni automatiche"></label>
+      <label>Tipo di gancio<select id="p_hookType"><option value="domanda">domanda</option><option value="provocazione">provocazione</option><option value="numero">numero</option><option value="storia">storia</option><option value="demo">demo</option><option value="altro">altro</option></select></label>
+      <label>Gancio (prima frase)<input type="text" id="p_hook"></label>
+      <label>Visualizzazioni<input type="number" min="0" id="p_views" value="0"></label>
+      <label>Mi piace<input type="number" min="0" id="p_likes" value="0"></label>
+      <label>Commenti<input type="number" min="0" id="p_comments" value="0"></label>
+      <label>Condivisioni<input type="number" min="0" id="p_shares" value="0"></label>
+      <label>Salvataggi<input type="number" min="0" id="p_saves" value="0"></label>
+      <label>Nuovi follower<input type="number" min="0" id="p_fol" value="0"></label>
+    </div>
+    <div class="form" style="margin-top:10px">
+      <label style="grid-column:span 2">Didascalia<textarea id="p_caption"></textarea></label>
+      <label style="grid-column:span 2">Hashtag<textarea id="p_tags"></textarea></label>
+      <label style="grid-column:span 2">Note (cosa hai cambiato, perché)<textarea id="p_notes"></textarea></label>
+    </div>
+    <p><button class="p" onclick="savePost()">Salva contenuto</button> <button class="s" onclick="resetPost()">Annulla</button></p>
+  </div>
+  <div class="card"><h3>Elenco contenuti</h3><table><thead><tr><th>Data</th><th>Piattaforma</th><th>Tipo</th><th>Tema / gancio</th><th>Views</th><th>Engagement</th><th>Nuovi follower</th><th></th></tr></thead><tbody id="postsT"></tbody></table></div>
+</section>
+
+<section id="plan">
+  <h2>Piano giorno per giorno</h2>
+  <div class="card">
+    <label style="max-width:360px">Periodo di 15 giorni<select id="periodSel" onchange="renderPlan()"></select></label>
+  </div>
+  <div class="card"><table><thead><tr><th>Giorno</th><th>Tema storie</th><th>Reel (2 al giorno)</th><th>Carosello (1)</th><th>Storia (un giorno sì, uno no)</th></tr></thead><tbody id="planT"></tbody></table></div>
+</section>
+
+<section id="stories">
+  <h2>Storie: linea guida</h2>
+  <div class="card">
+    <h3>Ritmo</h3>
+    <p>Una storia un giorno sì e uno no, nei giorni marcati "sì" nel piano. Puoi aggiungerne altre quando vuoi.</p>
+    <h3>Tema per giorno della settimana</h3>
+    <table><tbody>
+      <tr><td>Lunedì</td><td>Obiettivo della settimana</td></tr>
+      <tr><td>Martedì</td><td>Lavoro o sviluppo del prodotto</td></tr>
+      <tr><td>Mercoledì</td><td>Consiglio pratico</td></tr>
+      <tr><td>Giovedì</td><td>Dietro le quinte</td></tr>
+      <tr><td>Venerdì</td><td>Opinione o provocazione (solo fatti veri)</td></tr>
+      <tr><td>Sabato</td><td>Cliente o risultato (solo con consenso scritto)</td></tr>
+      <tr><td>Domenica</td><td>Personale</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <h3>Puoi mostrare</h3>
+    <ul class="guide"><li>Lavoro in corso e schermate del prodotto con dati finti</li><li>Tue riflessioni e decisioni</li><li>Errori e tentativi</li><li>Clienti, solo con consenso scritto</li><li>Sondaggi e domande al pubblico</li></ul>
+    <h3>Non mostrare</h3>
+    <ul class="guide"><li>Dati personali o foto di clienti senza consenso</li><li>Password, link privati, email, Drive, documenti</li><li>Prezzi di clienti non autorizzati</li><li>Minori</li><li>Luoghi privati dei clienti</li><li>Frasi che parlano di licenziare o sostituire persone</li><li>Numeri o promesse non verificati</li></ul>
+  </div>
+</section>
+
+<section id="goals">
+  <h2>Obiettivi ogni 15 giorni</h2>
+  <div class="card"><table><thead><tr><th>Periodo</th><th>Date</th><th>Follower previsti</th><th>Reel (30)</th><th>Caroselli (15)</th><th>Stato</th><th>Tuo obiettivo / nota</th></tr></thead><tbody id="goalsT"></tbody></table></div>
+</section>
+
+<section id="ideas">
+  <h2>Idee</h2>
+  <div class="card">
+    <h3>Nuova idea</h3>
+    <div class="form"><label style="grid-column:span 2">Idea<input type="text" id="idea_in"></label></div>
+    <p><button class="p" onclick="addIdea()">Aggiungi</button></p>
+  </div>
+  <div class="card"><h3>Le tue idee</h3><div id="ideasL"></div></div>
+</section>
+
+<section id="settings">
+  <h2>Impostazioni</h2>
+  <div class="card">
+    <div class="form">
+      <label>Scenario di previsione<select id="scenSel" onchange="setScen(this.value)">
+        <option value="prudente">Prudente (12% al mese)</option>
+        <option value="realistico">Realistico (22% al mese)</option>
+        <option value="ambizioso">Ambizioso (40% al mese)</option>
+      </select></label>
+      <label>Obiettivo follower a 6 mesi<input type="number" id="targetIn" min="1" onchange="setTarget(this.value)"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Backup</h3>
+    <p class="muted">Scarica tutti i dati in un file. Reimportalo se cambi browser o PC.</p>
+    <p><button class="p" onclick="exportData()">Esporta backup</button></p>
+    <p><input type="file" accept="application/json" onchange="importData(event)"></p>
+  </div>
+</section>
+
+</main>
+<script>
+const KEY='dipendentiai_app_v1';
+const START_S='2026-12-29', BASE=672, DAY=86400000, PLAN={reel:30,carosello:15};
+const SCEN={prudente:{n:'Prudente',g:0.12},realistico:{n:'Realistico',g:0.22},ambizioso:{n:'Ambizioso',g:0.40}};
+const COL={prudente:'#6b7280',realistico:'#e0457b',ambizioso:'#2563eb'};
+const DAYNAME=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+const STORY_THEME=['Personale','Obiettivo della settimana','Lavoro o sviluppo','Consiglio pratico','Dietro le quinte','Opinione o provocazione (fatti veri)','Cliente o risultato (con consenso)'];
+const PERIODS=[...Array(12)].map((_,i)=>{const s=addD(P(START_S),15*i);return {i:i+1,s:iso(s),e:iso(addD(s,14))};});
+
+let S=load();
+
+function load(){
+  let x=null; try{x=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(!x) x={scenario:'realistico',target:10000,snapshots:[],posts:[],ideas:[],storyDone:{},goalNotes:{}};
+  x.snapshots=x.snapshots||[]; x.posts=x.posts||[]; x.ideas=x.ideas||[]; x.storyDone=x.storyDone||{}; x.goalNotes=x.goalNotes||{};
+  if(!x.snapshots.length) x.snapshots.push({date:START_S,ig:BASE,tt:0,fb:0,li:0,note:'Punto di partenza (672 follower)'});
+  return x;
+}
+function save(){ localStorage.setItem(KEY,JSON.stringify(S)); renderAll(); }
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function num(v){return Number(v)||0;}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function P(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function daysBetween(a,b){return Math.round((P(b)-P(a))/DAY);}
+function fmtD(s){return P(s).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function total(sn){return num(sn.ig)+num(sn.tt)+num(sn.fb)+num(sn.li);}
+function latest(){const a=[...S.snapshots].sort((x,y)=>x.date.localeCompare(y.date));return a[a.length-1];}
+function avg(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:0;}
+function median(a){if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;}
+function er(p){const v=num(p.views);return v?(num(p.likes)+num(p.comments)+num(p.shares)+num(p.saves))/v:0;}
+function groupBy(arr,k){const g={};arr.forEach(p=>{const key=p[k]||'altro';(g[key]=g[key]||[]).push(p);});return g;}
+function stat(arr){return {n:arr.length,views:avg(arr.map(p=>num(p.views))),er:avg(arr.map(er))};}
+function projFollowers(dateS,g){return BASE*Math.pow(1+g,daysBetween(START_S,dateS)/30);}
+function observedG(){
+  const sn=[...S.snapshots].sort((a,b)=>a.date.localeCompare(b.date));
+  if(sn.length<2) return null;
+  const a=sn[0], b=sn[sn.length-1], span=daysBetween(a.date,b.date), ta=total(a), tb=total(b);
+  if(span<7||ta<=0) return null;
+  return Math.pow(tb/ta,30/span)-1;
+}
+function currentPeriod(){const t=iso(new Date());return PERIODS.find(p=>t>=p.s&&t<=p.e)||(t<START_S?PERIODS[0]:null);}
+function postsIn(s,e){return S.posts.filter(p=>p.date>=s&&p.date<=e);}
+function kpi(l,v){return `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;}
+
+function insights(){
+  const out=[];
+  const withM=S.posts.filter(p=>num(p.views)>0);
+  if(withM.length<5){
+    out.push({t:'info',m:`Hai ${withM.length} contenuti con visualizzazioni. Servono almeno 5 contenuti con metriche per analisi affidabili.`});
+    return out;
+  }
+  const byT=groupBy(withM,'type');
+  const r=byT['reel']||[], c=byT['carosello']||[];
+  if(r.length>=2&&c.length>=2){
+    const ra=avg(r.map(p=>num(p.views))), ca=avg(c.map(p=>num(p.views)));
+    if(ca>1.3*ra) out.push({t:'ok',m:`I caroselli fanno in media ${Math.round(ca)} visualizzazioni, i reel ${Math.round(ra)}. Aumenta il peso dei caroselli.`});
+    else if(ra>1.3*ca) out.push({t:'ok',m:`I reel fanno in media ${Math.round(ra)} visualizzazioni, i caroselli ${Math.round(ca)}. Concentra la produzione sui reel.`});
+    else out.push({t:'info',m:`Reel (${Math.round(ra)} visualizzazioni medie) e caroselli (${Math.round(ca)}) rendono in modo simile.`});
+  }
+  const hk=Object.entries(groupBy(withM,'hookType')).filter(([k,a])=>a.length>=2&&k!=='altro').map(([k,a])=>[k,stat(a)]).sort((a,b)=>b[1].er-a[1].er);
+  if(hk.length){out.push({t:'ok',m:`Il gancio "${hk[0][0]}" ha l'engagement più alto (${(hk[0][1].er*100).toFixed(1)}% su ${hk[0][1].n} contenuti).`});}
+  if(hk.length>1){const l=hk[hk.length-1];out.push({t:'warn',m:`Il gancio "${l[0]}" ha l'engagement più basso (${(l[1].er*100).toFixed(1)}%). Riducilo o cambia la prima frase.`});}
+  const th=Object.entries(groupBy(withM.filter(p=>p.theme),'theme')).filter(([k,a])=>a.length>=2).map(([k,a])=>[k,stat(a)]).sort((a,b)=>b[1].views-a[1].views);
+  if(th.length){out.push({t:'ok',m:`Il tema "${th[0][0]}" porta in media ${Math.round(th[0][1].views)} visualizzazioni: il più forte finora.`});}
+  const med=median(withM.map(p=>num(p.views)));
+  withM.filter(p=>med>0&&num(p.views)>=3*med).slice(0,3).forEach(p=>out.push({t:'ok',m:`Contenuto sopra la media: "${p.hook||p.theme||'senza titolo'}" (${num(p.views)} visualizzazioni, ${fmtD(p.date)}). Analizza i primi 3 secondi e rifai il tema con un gancio simile.`}));
+  withM.filter(p=>med>0&&p.type==='reel'&&num(p.views)<=0.3*med).slice(0,3).forEach(p=>out.push({t:'warn',m:`Reel sotto la media: "${p.hook||p.theme||'senza titolo'}" (${num(p.views)} visualizzazioni). Cambia la prima frase prima di cambiare tema.`}));
+  const ref=withM.map(p=>p.date).sort().at(-1);
+  const last=withM.filter(p=>daysBetween(p.date,ref)<7&&daysBetween(p.date,ref)>=0);
+  const prev=withM.filter(p=>daysBetween(p.date,ref)>=7&&daysBetween(p.date,ref)<14);
+  if(last.length&&prev.length){
+    const la=avg(last.map(p=>num(p.views))), pa=avg(prev.map(p=>num(p.views)));
+    if(la<0.7*pa) out.push({t:'warn',m:`Visualizzazioni in calo: ${Math.round(la)} di media nell'ultima settimana contro ${Math.round(pa)} della precedente.`});
+    else if(la>1.3*pa) out.push({t:'ok',m:`Visualizzazioni in crescita: ${Math.round(la)} di media nell'ultima settimana contro ${Math.round(pa)} della precedente.`});
+  }
+  if(hk.length&&th.length){
+    out.push({t:'idea',m:`Prossimi 3 reel: tema "${th[0][0]}" con gancio di tipo "${hk[0][0]}". Scrivi la prima frase con la tua esperienza reale, poi registra.`});
+  }
+  return out;
+}
+
+function renderAll(){renderDash();renderSnaps();renderPosts();renderPlan();renderGoals();renderIdeas();renderSettings();}
+
+function renderDash(){
+  const L=latest(), now=total(L), tS=iso(new Date()), g=SCEN[S.scenario].g;
+  const need=Math.pow(S.target/BASE,1/6)-1, obs=observedG(), pNow=projFollowers(tS,g);
+  const withM=S.posts.filter(p=>num(p.views)>0).length;
+  $('kpis').innerHTML='<div class="grid">'+
+    kpi('Follower oggi',now)+
+    kpi('Previsione oggi ('+SCEN[S.scenario].n+')',Math.round(pNow))+
+    kpi('Obiettivo a 6 mesi',S.target)+
+    kpi('Crescita necessaria al mese',(need*100).toFixed(0)+'%')+
+    kpi('Crescita reale al mese',obs==null?'—':(obs*100).toFixed(0)+'%')+
+    kpi('Contenuti con metriche',withM)+'</div>';
+  const al=[];
+  const cur=currentPeriod();
+  if(cur){
+    const elapsed=Math.max(0,Math.min(15,daysBetween(cur.s,tS)+1));
+    const ps=postsIn(cur.s,cur.e);
+    const doneR=ps.filter(p=>p.type==='reel').length, expR=PLAN.reel*elapsed/15;
+    if(elapsed>0&&doneR<0.7*expR) al.push({t:'warn',m:`Reel nel periodo ${cur.i}: ${doneR} pubblicati su ${expR.toFixed(0)} previsti finora. Se il tempo è il problema, riduci a 1 reel al giorno e riusa il girato.`});
+    else if(elapsed>0) al.push({t:'ok',m:`Ritmo reel in linea nel periodo ${cur.i}: ${doneR} su ${expR.toFixed(0)} previsti.`});
+  }
+  if(now<0.7*pNow) al.push({t:'warn',m:`Follower sotto la previsione: ${now} contro circa ${Math.round(pNow)}. Controlla quali contenuti portano nuovi follower.`});
+  else al.push({t:'ok',m:`Follower in linea con la previsione (${now} su circa ${Math.round(pNow)}).`});
+  insights().forEach(x=>al.push(x));
+  $('alerts').innerHTML=al.map(a=>`<div class="alert ${a.t}">${esc(a.m)}</div>`).join('');
+  $('chart').innerHTML=chart();
+  $('scen').innerHTML=Object.keys(SCEN).map(k=>`<tr><td>${SCEN[k].n}</td><td>${(SCEN[k].g*100).toFixed(0)}%</td><td>${Math.round(projFollowers(iso(addD(P(START_S),182)),SCEN[k].g))}</td></tr>`).join('');
+}
+
+function chart(){
+  const W=880,H=300,pad=44,weeks=26,maxY=Math.max(S.target,1000);
+  const X=d=>pad+(W-2*pad)*d/(weeks*7), Y=v=>H-pad-(H-2*pad)*Math.min(v,maxY)/maxY;
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;min-width:600px">`;
+  [0,.25,.5,.75,1].forEach(f=>{const v=maxY*f;s+=`<line x1="${pad}" x2="${W-pad}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e7eb"/><text x="4" y="${Y(v)+4}" font-size="11" fill="#6b7280">${Math.round(v)}</text>`;});
+  for(const k in SCEN){
+    const pts=[];
+    for(let w=0;w<=weeks;w++){const d=w*7;pts.push(X(d)+','+Y(projFollowers(iso(addD(P(START_S),d)),SCEN[k].g)));}
+    s+=`<polyline fill="none" stroke="${COL[k]}" stroke-width="2.5" points="${pts.join(' ')}"/>`;
+  }
+  s+=`<line x1="${pad}" x2="${W-pad}" y1="${Y(S.target)}" y2="${Y(S.target)}" stroke="#15803d" stroke-dasharray="6 4"/><text x="${W-pad-120}" y="${Y(S.target)-6}" font-size="11" fill="#15803d">obiettivo ${S.target}</text>`;
+  S.snapshots.forEach(sn=>{const d=daysBetween(START_S,sn.date);if(d<0||d>weeks*7)return;s+=`<circle cx="${X(d)}" cy="${Y(total(sn))}" r="4" fill="#1f2330"/>`;});
+  for(let w=0;w<=weeks;w+=4){const d=addD(P(START_S),w*7);s+=`<text x="${X(w*7)-14}" y="${H-12}" font-size="11" fill="#6b7280">${d.toLocaleDateString('it-IT',{month:'short'})}</text>`;}
+  s+='</svg>';
+  return s+`<div class="legend" style="margin-top:6px"><span><i class="sw" style="background:${COL.prudente}"></i>Prudente</span><span><i class="sw" style="background:${COL.realistico}"></i>Realistico</span><span><i class="sw" style="background:${COL.ambizioso}"></i>Ambizioso</span><span>● dati reali</span></div>`;
+}
+
+function renderSnaps(){
+  $('snaps').innerHTML=[...S.snapshots].sort((a,b)=>b.date.localeCompare(a.date)).map((x,i)=>`<tr><td>${fmtD(x.date)}</td><td>${num(x.ig)}</td><td>${num(x.tt)}</td><td>${num(x.fb)}</td><td>${num(x.li)}</td><td><b>${total(x)}</b></td><td>${esc(x.note)}</td><td><button class="s" onclick="delSnap('${x.date}','${x.ig}')">elimina</button></td></tr>`).join('')||'<tr><td colspan="8" class="muted">Nessuna rilevazione</td></tr>';
+}
+function addSnap(){
+  const d=$('s_date').value||iso(new Date());
+  S.snapshots.push({date:d,ig:num($('s_ig').value),tt:num($('s_tt').value),fb:num($('s_fb').value),li:num($('s_li').value),note:$('s_note').value});
+  save();
+}
+function delSnap(d,ig){S.snapshots=S.snapshots.filter(x=>!(x.date===d&&String(x.ig)===String(ig)));save();}
+
+function renderPosts(){
+  const rows=[...S.posts].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>`<tr><td>${fmtD(p.date)}</td><td>${esc(p.platform)}</td><td>${esc(p.type)}</td><td>${esc(p.theme)}<br><span class="muted">${esc(p.hook)}</span> <span class="tag">${esc(p.hookType)}</span></td><td>${num(p.views)}</td><td>${(er(p)*100).toFixed(1)}%</td><td>${num(p.newFollowers)}</td><td><button class="s" onclick="editPost('${p.id}')">modifica</button> <button class="s" onclick="delPost('${p.id}')">elimina</button></td></tr>`);
+  $('postsT').innerHTML=rows.join('')||'<tr><td colspan="8" class="muted">Nessun contenuto</td></tr>';
+}
+function postFields(){return {date:$('p_date').value||iso(new Date()),platform:$('p_platform').value,type:$('p_type').value,theme:$('p_theme').value,hookType:$('p_hookType').value,hook:$('p_hook').value,caption:$('p_caption').value,hashtags:$('p_tags').value,views:num($('p_views').value),likes:num($('p_likes').value),comments:num($('p_comments').value),shares:num($('p_shares').value),saves:num($('p_saves').value),newFollowers:num($('p_fol').value),notes:$('p_notes').value};}
+let editId=null;
+function savePost(){
+  const f=postFields();
+  if(editId){const i=S.posts.findIndex(p=>p.id===editId);if(i>=0)S.posts[i]=Object.assign({id:editId},f);}
+  else S.posts.push(Object.assign({id:String(Date.now())},f));
+  resetPost(); save();
+}
+function resetPost(){
+  editId=null; $('p_title').textContent='Nuovo contenuto';
+  ['p_theme','p_hook','p_caption','p_tags','p_notes'].forEach(i=>$(i).value='');
+  ['p_views','p_likes','p_comments','p_shares','p_saves','p_fol'].forEach(i=>$(i).value='0');
+  $('p_date').value=iso(new Date());
+}
+function editPost(id){
+  const p=S.posts.find(x=>x.id===id); if(!p)return;
+  editId=id; $('p_title').textContent='Modifica contenuto';
+  $('p_date').value=p.date; $('p_platform').value=p.platform; $('p_type').value=p.type; $('p_theme').value=p.theme||'';
+  $('p_hookType').value=p.hookType||'altro'; $('p_hook').value=p.hook||''; $('p_caption').value=p.caption||''; $('p_tags').value=p.hashtags||'';
+  $('p_views').value=num(p.views); $('p_likes').value=num(p.likes); $('p_comments').value=num(p.comments); $('p_shares').value=num(p.shares); $('p_saves').value=num(p.saves); $('p_fol').value=num(p.newFollowers); $('p_notes').value=p.notes||'';
+  $('posts').scrollIntoView({behavior:'smooth'});
+}
+function delPost(id){if(confirm('Eliminare questo contenuto?')){S.posts=S.posts.filter(p=>p.id!==id);save();}}
+
+function renderPlan(){
+  const sel=$('periodSel');
+  if(!sel.options.length){PERIODS.forEach(p=>{const o=document.createElement('option');o.value=p.i;o.textContent=`Periodo ${p.i}: ${fmtD(p.s)} - ${fmtD(p.e)}`;sel.appendChild(o);});const c=currentPeriod();if(c)sel.value=c.i;}
+  const per=PERIODS[Number(sel.value)-1]||PERIODS[0];
+  let h='';
+  for(let i=0;i<15;i++){
+    const d=iso(addD(P(per.s),i));
+    const ps=S.posts.filter(p=>p.date===d);
+    const nR=ps.filter(p=>p.type==='reel').length, nC=ps.filter(p=>p.type==='carosello').length;
+    const dayIdx=daysBetween(START_S,d), storia=dayIdx%2===0, dow=P(d).getDay();
+    const checked=S.storyDone[d]?'checked':'';
+    h+=`<tr><td>${DAYNAME[dow]} ${fmtD(d)}</td><td>${STORY_THEME[dow]}</td>
+      <td class="${nR>=2?'done':'todo'}">${nR}/2</td>
+      <td class="${nC>=1?'done':'todo'}">${nC}/1</td>
+      <td>${storia?`<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${checked} style="width:auto" onchange="toggleStory('${d}',this.checked)"> fatta</label>`:'<span class="muted">no</span>'}</td></tr>`;
+  }
+  $('planT').innerHTML=h;
+}
+function toggleStory(d,v){S.storyDone[d]=v;save();}
+
+function renderGoals(){
+  const tS=iso(new Date()), g=SCEN[S.scenario].g;
+  $('goalsT').innerHTML=PERIODS.map(p=>{
+    const ps=postsIn(p.s,p.e);
+    const nR=ps.filter(x=>x.type==='reel').length, nC=ps.filter(x=>x.type==='carosello').length;
+    const st=tS>p.e?'Chiuso':(tS>=p.s?'In corso':'Futuro');
+    return `<tr><td>${p.i}</td><td>${fmtD(p.s)} - ${fmtD(p.e)}</td><td>${Math.round(projFollowers(p.e,g))}</td><td class="${nR>=PLAN.reel?'done':''}">${nR}/${PLAN.reel}</td><td class="${nC>=PLAN.carosello?'done':''}">${nC}/${PLAN.carosello}</td><td>${st}</td><td><input type="text" value="${esc(S.goalNotes[p.i]||'')}" onchange="setGoalNote(${p.i},this.value)"></td></tr>`;
+  }).join('');
+}
+function setGoalNote(i,v){S.goalNotes[i]=v;save();}
+
+function addIdea(){const t=$('idea_in').value.trim();if(!t)return;S.ideas.push({id:String(Date.now()),text:t,done:false});$('idea_in').value='';save();}
+function toggleIdea(id){const x=S.ideas.find(i=>i.id===id);if(x){x.done=!x.done;save();}}
+function delIdea(id){S.ideas=S.ideas.filter(i=>i.id!==id);save();}
+function renderIdeas(){
+  $('ideasL').innerHTML=S.ideas.length?S.ideas.map(x=>`<div class="alert info" style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:auto" ${x.done?'checked':''} onchange="toggleIdea('${x.id}')"><span style="flex:1;${x.done?'text-decoration:line-through;color:#6b7280':''}">${esc(x.text)}</span><button class="s" onclick="delIdea('${x.id}')">elimina</button></div>`).join(''):'<p class="muted">Nessuna idea ancora.</p>';
+}
+
+function renderSettings(){$('scenSel').value=S.scenario;$('targetIn').value=S.target;}
+function setScen(v){S.scenario=v;save();}
+function setTarget(v){S.target=Math.max(1,num(v));save();}
+
+function exportData(){
+  const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dipendentiai-backup.json';a.click();
+}
+function importData(e){
+  const f=e.target.files[0]; if(!f)return;
+  f.text().then(t=>{S=JSON.parse(t);save();}).catch(()=>alert('File non valido'));
+}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); $(b.dataset.s).classList.add('on'); window.scrollTo(0,0);
+});
+$('s_date').value=iso(new Date()); resetPost();
+save();
+</script>
+</body>
+</html>
